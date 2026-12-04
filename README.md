@@ -142,9 +142,9 @@ order, not run order.
 
 ## Setup
 
-Requires the sibling `sdv-py` checkout at
-`C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py` with its `.venv`
-synced (`uv sync --all-extras --dev` there). Discover + capture also need
+Run `uv sync --frozen` in this repo: every launcher sources
+`scripts/_venv.sh`, which runs this repo's own `.venv` (`uv.lock` pins the
+`sportsdataverse` commit; `PY=` overrides it). Discover + capture also need
 ProxyBonanza creds in `~/.Renviron` (or `~/Documents/.Renviron`):
 
 ```
@@ -245,13 +245,12 @@ sdv-py.)
 ## Droplet (Linux) capture
 
 `scripts/droplet_mbb_capture.sh` is the **droplet capture launcher**, the twin
-of `ncaa-wbb-hoops-raw/scripts/droplet_wbb_capture.sh`. The base runners default
-to the Windows dev-box venv (`C:/Users/...`), so on the droplet they resolve an
-interpreter that does not exist; this exports the droplet's `SDV_PY` and the
+of `ncaa-wbb-hoops-raw/scripts/droplet_wbb_capture.sh`. The base runners use this
+repo's own `.venv` (`scripts/_venv.sh`); this exports the
 `decodo_patchright` vendor transport (the US-residential sticky port pool in
 `canary_vendors.toml`, gitignored) and delegates to `run_02_games.sh`. Every
 other knob stays env-only, exactly as the base runners document them. It refuses
-to start without `canary_vendors.toml` or the droplet venv.
+to start without `canary_vendors.toml` or the repo `.venv`.
 
 **It IS a cron entry point as of 2026-09-09** (`scripts/daily_mbb_scraper.sh`,
 in-season only) -- the safe-rate rule above still governs the request volume

@@ -149,6 +149,10 @@ else PY="${PY:-${SDV_PY}/.venv/Scripts/python.exe}"; fi
 
 **MBB's runners WERE ported on 2026-08-12** — `run_01_schedules.sh`, `run_02_games.sh`, `run_03_parse.sh`, `run_mbb_backfill.sh` and `run_mbb_backfill_range.sh` now use the same env-overridable `SDV_PY` + per-OS `PY` resolution, matching the WBB five.
 
+**Superseded 2026-12-03:** every launcher in both repos now sources `scripts/_venv.sh` and runs the
+repo's own uv-locked `.venv`, so `uv.lock` decides which sdv-py runs. `SDV_PY` and the sibling
+checkout are gone, and so is the daily scrapers' "sdv-py on main" guard (a missing venv refuses instead).
+
 ### ~~LATENT BUG~~ FIXED 2026-08-12 — `run_02_games.sh` cred gate (was `run_capture.sh`)
 
 **Fixed.** It now keys off `NCAA_VENDOR`, matching `run_01_schedules.sh` and
@@ -414,10 +418,11 @@ safe, 4 = ban.
    captured contests. Ctrl-C is always safe.
    - Note: `schedule_master`'s `captured` column is **vestigial** (always `False`);
      resume is purely file-exists.
-5. **Pull sdv-py main before running.** The launchers import sportsdataverse from the
-   **working tree** via `PYTHONPATH="${SDV_PY}:${ROOT}/python"` — *not* a version pin.
-   If that checkout sits on someone's feature branch, the backfill silently runs old
-   code. This nearly re-ran the IP-burning version.
+5. **`uv.lock` decides which sdv-py runs.** Every launcher sources `scripts/_venv.sh`, which
+   runs this repo's own `.venv` and syncs it (`uv sync --frozen`) when it is missing or was not
+   synced from the current `uv.lock`; it refuses if the sync fails, or if another job is running from the venv. To change sdv-py, bump `uv.lock`
+   (`uv lock --upgrade-package sportsdataverse`). Until 2026-12-03 the launchers imported a
+   sibling sdv-py working tree instead, which nearly re-ran the IP-burning version.
 6. **Raw data IS committed** (the plan mandates it; the `-data` ingest reads
    `raw.githubusercontent.com/.../main/mbb/json/{cid}.json`). Do **not** gitignore
    `mbb/`. `.gitattributes` marks `.json.gz` binary — verified: 25/25 bundles read

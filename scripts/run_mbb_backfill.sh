@@ -32,10 +32,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1          # -> ncaa-mbb-hoops-raw repo root
 ROOT="$(pwd)"
-SDV_PY="${SDV_PY:-C:/Users/saiem/Documents/GitHub-Data/sdv-dev/sdv-py}"
-# .venv layout is OS-dependent: Linux/droplet = .venv/bin, Windows = .venv/Scripts
-if [ -x "${SDV_PY}/.venv/bin/python" ]; then PY="${PY:-${SDV_PY}/.venv/bin/python}"
-else PY="${PY:-${SDV_PY}/.venv/Scripts/python.exe}"; fi
+. scripts/_venv.sh || exit 1
 
 SEASON="${1:?usage: run_mbb_backfill.sh <season>  (ending year, e.g. 2026)}"
 

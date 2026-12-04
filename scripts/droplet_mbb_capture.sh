@@ -3,8 +3,8 @@
 # US-residential sticky port pool in canary_vendors.toml.
 #
 # Twin of ncaa-wbb-hoops-raw/scripts/droplet_wbb_capture.sh. The base runners
-# default to the Windows dev-box venv; this only exports the droplet's SDV_PY +
-# the vendor transport and delegates. All other knobs stay env-only, exactly as
+# use this repo's own .venv (scripts/_venv.sh); this only exports the vendor
+# transport and delegates. All other knobs stay env-only, exactly as
 # run_02_games.sh documents them.
 #
 # Usage:
@@ -25,7 +25,6 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-export SDV_PY="${SDV_PY:-/mnt/sdv_repos/sdv-py}"
 export NCAA_VENDOR="${NCAA_VENDOR:-decodo_patchright}"
 export PYTHONUNBUFFERED=1
 export PYTHONIOENCODING=utf-8
@@ -35,12 +34,9 @@ if [ ! -f canary_vendors.toml ]; then
   echo "       The WBB twin has one at ../ncaa-wbb-hoops-raw/canary_vendors.toml." >&2
   exit 2
 fi
-if [ ! -x "${SDV_PY}/.venv/bin/python" ]; then
-  echo "ERROR: no venv python at ${SDV_PY}/.venv/bin/python" >&2
-  exit 2
-fi
+. scripts/_venv.sh || exit 2
 
-echo "host=$(hostname) SDV_PY=${SDV_PY} vendor=${NCAA_VENDOR}"
+echo "host=$(hostname) PY=${PY} vendor=${NCAA_VENDOR}"
 # Invoked via `bash`, not `./`: the stage scripts' exec bit is not uniform
 # (every run_*.sh in MBB is 100644, WBB's 01-03 are 100755) and is
 # meaningless on a Windows checkout. `./` here failed with rc=126.
