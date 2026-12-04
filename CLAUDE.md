@@ -89,7 +89,7 @@ also referencing it (here or in `README.md`).
 Root `pyproject.toml` + `uv.lock`. **There is no `requirements.txt`.**
 
 - `sportsdataverse` is pinned to git `main` via `[tool.uv.sources]` — the NCAA
-  engine lands on main ahead of PyPI. CI installs with `uv sync --frozen`, so
+  engine lands on main ahead of PyPI. CI installs with `uv sync --frozen --all-extras --all-groups`, so
   the lockfile is the contract.
 - `[tool.uv] package = false` — `python/` holds flat modules run by path, not
   an installable package.
@@ -102,7 +102,7 @@ Root `pyproject.toml` + `uv.lock`. **There is no `requirements.txt`.**
   can turn a green tree red with no code change.
 
 ```sh
-uv sync --frozen
+uv sync --frozen --all-extras --all-groups
 uv run pytest -q -m "not archive"
 uv run ruff check python/ tests/
 ```
@@ -114,7 +114,7 @@ Two workflows, both offline:
 - `.github/workflows/tests.yml` — sparse-checkout (`python`, `tests`,
   `scripts`, `pyproject.toml`, `uv.lock`; the `mbb/` tree is ~175k files the
   tests never read and a full checkout never finishes), then
-  `uv sync --frozen` -> `ruff check python/ tests/` -> `bash -n scripts/*.sh`
+  `uv sync --frozen --all-extras --all-groups` -> `ruff check python/ tests/` -> `bash -n scripts/*.sh`
   -> `pytest -q -m "not archive"`.
 - `.github/workflows/orphan_scripts.yml` — the shared orphan-scripts gate.
 
