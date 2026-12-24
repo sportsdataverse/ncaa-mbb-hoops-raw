@@ -190,10 +190,14 @@ Wrapper drivers around that per-stage sequence:
   `run_mbb_backfill.sh` per season: capture runs in chunked rounds (a
   fresh sticky IP each chunk) with cooldowns between rounds and after
   ban hard-stops, and up to `MAX_ROUNDS` straggler rounds per season
-  before moving on (re-run later to finish the remainder). A round where
-  only the parse stage failed (`run_mbb_backfill.sh` exit 3) is not a
-  ban: it gets the normal cooldown, and the campaign exits 3 naming those
-  seasons.
+  before moving on. Each round parses only its requested season.
+  A per-game parse failure after a clean capture gets the normal cooldown.
+  A later clean round clears that season from the exit 3 summary. This
+  tracks the latest run only. Inspect earlier parse logs for games already
+  written with `parse_errors` since the parser skips existing files.
+  Incomplete capture (including exhausted rounds) takes priority with
+  exit 1. An empty raw tree after clean capture (2) or a killed worker
+  (137) stops the range immediately.
 - `scripts/run_reference_backfill.sh [start] [end]` — reference-only
   companion to the pbp backfill: per season (newest-first) it chains
   `run_01_schedules.sh` -> sharded `ncaa_mbb_04_rosters_scrape.py` -> `run_05_datasets.sh`,
