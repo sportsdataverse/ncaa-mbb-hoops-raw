@@ -16,8 +16,8 @@ Three stages, in order:
    `mbb/raw/{season}/{contest_id}.json.gz`.
 3. **parse** — bundle -> combined per-game JSON at `mbb/json/{contest_id}.json`.
 
-`README.md` is the operator-facing runbook (run order, safe-rate rules, resume
-story). This file is the agent-facing companion — read both.
+`README.md` has the run order and `docs/CAPTURE.md` the safe-rate rules and resume
+story. This file is the agent-facing companion — read both.
 
 > **REQUIRED READING before any live `stats.ncaa.org` scrape:
 > [`docs/SCRAPING_NOTES.md`](docs/SCRAPING_NOTES.md).** stats.ncaa.org is a
