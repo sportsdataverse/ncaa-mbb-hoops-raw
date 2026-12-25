@@ -42,7 +42,7 @@ Set `PY=` to use another interpreter.
 | `scripts/run_mbb_backfill.sh <season>` | Schedules, games and parsing for one season, 2010 to 2026. `WORKERS=` (1) and `CHUNK=` | No |
 | `scripts/run_mbb_backfill_range.sh [newest] [oldest]` | The same for several seasons, newest first (2025 to 2010), with pauses between rounds | No |
 | `scripts/run_reference_backfill.sh [newest] [oldest]` | Schedules, rosters and teams for several seasons, newest first (2026 to 2010). Its default is `WORKERS=12`, above the shared limit today: pass `WORKERS=2` | Commits and **pushes** each season, unless `PUSH=0` |
-| `scripts/droplet_mbb_capture.sh` | `run_02_games.sh` with the `decodo_patchright` service. Needs `canary_vendors.toml` and the `.venv` | No |
+| `scripts/droplet_mbb_capture.sh` | `run_02_games.sh` with the `decodo_patchright` service, then one pass of `run_autocommit.sh`. Needs `canary_vendors.toml` and the `.venv` | Commits and **pushes** once at the end, unless `PUSH=0` |
 | `scripts/run_autocommit.sh` | Commits finished files every `INTERVAL=600` seconds beside a long backfill. One per clone | Commits and **pushes**, unless `PUSH=0` |
 
 The single stages are `scripts/run_01_schedules.sh`, `run_02_games.sh`, `run_03_parse.sh`, `run_04_rosters.sh`,
@@ -50,6 +50,14 @@ The single stages are `scripts/run_01_schedules.sh`, `run_02_games.sh`, `run_03_
 
 The backfill refuses seasons past `MAX_SEASON` in `scripts/run_mbb_backfill.sh`, because schedules are found through the
 team ids in `sportsdataverse-py`. Raise it once that list covers the new season.
+
+Two things to know before a backfill:
+
+- **Finding the schedule has its own worker count.** `run_01_schedules.sh` starts `DISCOVER_WORKERS` processes, 12 by
+  default, whatever `WORKERS` says. That is above the shared limit, so pass `DISCOVER_WORKERS=2` as well.
+- **A season that already has rows is not searched again.** If `schedule_master.parquet` holds even one game of the
+  season, such as those added by a daily run, the backfill goes straight to the games and can miss the rest. To search the
+  whole season first, run `DISCOVER_WORKERS=2 bash scripts/run_01_schedules.sh --season <season>`.
 
 ## Resuming
 
